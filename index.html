@@ -614,19 +614,37 @@ $('gifts').innerHTML = GIFTS.map((g, i) => `<article class="g"><h3 class="cal">$
 $('gifts').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) abrir(GIFTS[b.dataset.i], b); };
 
 async function carregarCotas(){
+  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const num = v => {
+  if (typeof v === 'number') return v;
+  const s = String(v || '').replace(/[^\d,.-]/g, '');
+  return parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s) || 0;
+};
+let totais = {};   // { nomeNormalizado: valor }
+
+function pintar(){
+  GIFTS.forEach((g, i) => {
+    const v = totais[norm(g.t)] || 0, p = Math.min(100, Math.round(v / g.meta * 100));
+    $('pi' + i).style.width = p + '%';
+    $('pb' + i).setAttribute('aria-valuenow', v);
+    $('pa' + i).textContent = brl(v) + ' de ' + brl(g.meta) + ' (' + p + '%)';
+  });
+}
+function somar(nome, v){ const k = norm(nome); totais[k] = (totais[k] || 0) + v; pintar(); }
+
+async function carregarCotas(){
   if (!C.sheets) return;
   try {
-    const r = await fetch(C.sheets);
-    if (!r.ok) return;
+    const r = await fetch(C.sheets + '?acao=totais&_=' + Date.now(), {cache: 'no-store'});
     const j = await r.json();
-    GIFTS.forEach((g, i) => {
-      const v = Number((j.totais || {})[g.t]) || 0, p = Math.min(100, Math.round(v / g.meta * 100));
-      $('pi' + i).style.width = p + '%'; $('pb' + i).setAttribute('aria-valuenow', v);
-      $('pa' + i).textContent = brl(v) + ' de ' + brl(g.meta) + ' (' + p + '%)';
-    });
-  } catch (e) {}
+    const novo = {};
+    Object.entries(j.totais || {}).forEach(([k, v]) => { novo[norm(k)] = num(v); });
+    totais = novo; pintar();
+  } catch (e) { console.warn('Não consegui carregar as cotas:', e); }
 }
 carregarCotas();
+setInterval(carregarCotas, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) carregarCotas(); });
 
 function abrir(g, btn){
   gift = g; opener = btn;
@@ -673,7 +691,8 @@ $('f1').onsubmit = async e => {
   const d = {presente: gift.t, valor, nome, mensagem: $('gm').value.trim(), hp: '', t: Date.now() - tAbrir};
   $('fb').disabled = true; $('fb').textContent = 'Aguarde...';
   let link = null;
-  if (forma === 'Cartão') link = await criarCartao(d); else enviar({...d, tipo:'presente'});
+  if (forma === 'Cartão') link = await criarCartao(d);
+  else { enviar({...d, tipo:'presente'}); somar(gift.t, valor); }
   $('fb').disabled = false; $('fb').textContent = 'Continuar';
   const card = forma === 'Cartão' && !!link;
   $('qt').textContent = 'Quase lá, ' + nome + '!';
