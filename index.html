@@ -178,9 +178,9 @@ header h1{font-size:clamp(3.6rem,13vw,7rem);color:#fff;line-height:1.1}
 .g p{margin:4px 0 14px;font-size:.95rem;flex:1}
 .bar2{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
 .bar2 i{display:block;height:100%;background:var(--sage);transition:width .8s}
-.ft{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.ft strong{font-size:.9rem;color:var(--dk)}
-.ft .btn{padding:9px 18px}
+.gf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gf strong{font-size:.9rem;color:var(--dk)}
+.gf .btn{padding:9px 18px}
 .note{font-size:.88rem;color:var(--mu)}
 
 /* Formulários */
@@ -613,21 +613,20 @@ let gift = null, opener = null, valor = 0, forma = 'PIX', tAbrir = 0, tForm = 0;
 $('gifts').innerHTML = GIFTS.map((g, i) => `<article class="g"><h3 class="cal">${esc(g.t)}</h3><p>${esc(g.d)}</p><div class="bar2" id="pb${i}" role="progressbar" aria-label="Arrecadado em ${esc(g.t)}" aria-valuemin="0" aria-valuemax="${g.meta}" aria-valuenow="0"><i id="pi${i}" style="width:0"></i></div><small class="note" id="pa${i}" style="display:block;margin:6px 0 14px">${brl(0)} de ${brl(g.meta)}</small><div class="ft"><strong>Meta ${brl(g.meta)}</strong><button class="btn" data-i="${i}" type="button">Contribuir</button></div></article>`).join('');
 $('gifts').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) abrir(GIFTS[b.dataset.i], b); };
 
-async function carregarCotas(){
-  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 const num = v => {
   if (typeof v === 'number') return v;
   const s = String(v || '').replace(/[^\d,.-]/g, '');
   return parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s) || 0;
 };
-let totais = {};   // { nomeNormalizado: valor }
+let totais = {};
 
 function pintar(){
   GIFTS.forEach((g, i) => {
     const v = totais[norm(g.t)] || 0, p = Math.min(100, Math.round(v / g.meta * 100));
-    $('pi' + i).style.width = p + '%';
+    $('pi' + i).style.width = (v > 0 ? Math.max(p, 2) : 0) + '%';
     $('pb' + i).setAttribute('aria-valuenow', v);
-    $('pa' + i).textContent = brl(v) + ' de ' + brl(g.meta) + ' (' + p + '%)';
+    $('pa' + i).textContent = brl(v) + ' de ' + brl(g.meta) + ' (' + (v > 0 && p < 1 ? '<1' : p) + '%)';
   });
 }
 function somar(nome, v){ const k = norm(nome); totais[k] = (totais[k] || 0) + v; pintar(); }
@@ -653,7 +652,8 @@ function abrir(g, btn){
   tAbrir = Date.now(); $('modal').hidden = false; document.body.style.overflow = 'hidden';
   $('gv').focus();
 }
-function fechar(){ $('modal').hidden = true; document.body.style.overflow = ''; if (opener) opener.focus(); }
+
+function fechar(){ $('modal').hidden = true; document.body.style.overflow = ''; if (opener) opener.focus(); setTimeout(carregarCotas, 3000); }
 $('mx').onclick = fechar;
 $('modal').onclick = e => { if (e.target === $('modal')) fechar(); };
 $('chips').onclick = e => { const b = e.target.closest('[data-v]'); if (b) $('gv').value = b.dataset.v; };
