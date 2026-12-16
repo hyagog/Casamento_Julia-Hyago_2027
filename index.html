@@ -344,12 +344,16 @@ input,select,textarea{border-color:#c3cfe0}
 .orn g{stroke:#1f3a5f}.orn circle{fill:#1f3a5f}
 .luz path{stroke:#1f3a5f}
 .cena path,.cena ellipse{filter:hue-rotate(140deg)}
- /* ===== FOTO DO CASAL FIXA NO FUNDO ===== */
+ 
+ /* ===== FOTO DO CASAL FIXA NO FUNDO (SEM O FUNDO ANTIGO) ===== */
 :root{
-  --foto-fundo: url('img/fundo.jpg'); /* caminho da foto escolhida */
-  --opacidade-foto: .18;              /* ajuste entre .12 (bem suave) e .28 (mais visível) */
-  --posicao-foto: center 25%;         /* evita cortar o rosto em telas horizontais */
+  --foto-fundo: url('img/fundo.jpg'); /* caminho da sua foto */
+  --opacidade-foto: .20;              /* ajuste entre .12 (mais clara) e .30 (mais forte) */
+  --posicao-foto: center 25%;         /* ajuste o enquadramento vertical */
 }
+
+/* Fundo base totalmente branco/limpo, sem textura de papel */
+body{background:#ffffff}
 
 .bg-casal{
   position:fixed;
@@ -357,7 +361,7 @@ input,select,textarea{border-color:#c3cfe0}
   z-index:0;
   pointer-events:none;
   opacity:0;
-  background:var(--bg) var(--t1); /* mantém a textura de papel na base */
+  background:#ffffff; /* removeu o var(--t1) daqui */
   transition:opacity 2.2s ease .4s;
 }
 .bg-casal::after{
@@ -366,26 +370,24 @@ input,select,textarea{border-color:#c3cfe0}
   inset:0;
   background:var(--foto-fundo) var(--posicao-foto)/cover no-repeat;
   opacity:var(--opacidade-foto);
-  filter:saturate(.85) contrast(.95);
 }
 body.show .bg-casal{opacity:1}
 
 /* Garante que o site role por cima da foto fixa */
 #site{position:relative;z-index:1}
 
-/* Remove o fundo opaco das seções para revelar a foto atrás */
-.inv{
-  background:
-    radial-gradient(ellipse at 15% 10%,rgba(93,123,166,.22),transparent 55%),
-    radial-gradient(ellipse at 90% 85%,rgba(226,208,150,.22),transparent 55%);
+/* Zera TODOS os fundos, texturas e degradês antigos das seções */
+.inv,
+.hs,
+.sec,
+.sec:nth-of-type(even){
+  background:transparent !important;
+  background-image:none !important;
 }
-.hs{background:transparent}
-.sec{background:rgba(253,251,247,.38)}
-.sec:nth-of-type(even){background:rgba(241,244,249,.55)}
 
-/* Leve desfoque de vidro nos cartões para leitura perfeita */
+/* Cartões levemente translúcidos para garantir leitura sobre a foto */
 .card,.g{
-  background:rgba(255,255,255,.86);
+  background:rgba(255,255,255,.85);
   backdrop-filter:blur(4px);
   -webkit-backdrop-filter:blur(4px);
 }
