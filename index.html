@@ -344,6 +344,51 @@ input,select,textarea{border-color:#c3cfe0}
 .orn g{stroke:#1f3a5f}.orn circle{fill:#1f3a5f}
 .luz path{stroke:#1f3a5f}
 .cena path,.cena ellipse{filter:hue-rotate(140deg)}
+ /* ===== FOTO DO CASAL FIXA NO FUNDO ===== */
+:root{
+  --foto-fundo: url('img/fundo.jpg'); /* caminho da foto escolhida */
+  --opacidade-foto: .18;              /* ajuste entre .12 (bem suave) e .28 (mais visível) */
+  --posicao-foto: center 25%;         /* evita cortar o rosto em telas horizontais */
+}
+
+.bg-casal{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:0;
+  background:var(--bg) var(--t1); /* mantém a textura de papel na base */
+  transition:opacity 2.2s ease .4s;
+}
+.bg-casal::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--foto-fundo) var(--posicao-foto)/cover no-repeat;
+  opacity:var(--opacidade-foto);
+  filter:saturate(.85) contrast(.95);
+}
+body.show .bg-casal{opacity:1}
+
+/* Garante que o site role por cima da foto fixa */
+#site{position:relative;z-index:1}
+
+/* Remove o fundo opaco das seções para revelar a foto atrás */
+.inv{
+  background:
+    radial-gradient(ellipse at 15% 10%,rgba(93,123,166,.22),transparent 55%),
+    radial-gradient(ellipse at 90% 85%,rgba(226,208,150,.22),transparent 55%);
+}
+.hs{background:transparent}
+.sec{background:rgba(253,251,247,.38)}
+.sec:nth-of-type(even){background:rgba(241,244,249,.55)}
+
+/* Leve desfoque de vidro nos cartões para leitura perfeita */
+.card,.g{
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+}
 </style>
 <noscript><style>#intro{display:none}body:not(.show){overflow:auto}#site{opacity:1;height:auto;overflow:visible}</style></noscript>
 </head>
@@ -377,7 +422,8 @@ input,select,textarea{border-color:#c3cfe0}
 </div>
 
 <button id="som" type="button" aria-label="Ligar ou desligar o som" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="on" d="M16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11"/><path class="of" d="M16 9l5 6M21 9l-5 6"/></svg></button>
-<div id="site">
+<div class="bg-casal" aria-hidden="true"></div>
+ <div id="site">
  <div class="fm" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>
  
 
