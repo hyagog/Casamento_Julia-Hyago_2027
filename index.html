@@ -180,8 +180,8 @@ header h1{font-size:clamp(3.6rem,13vw,7rem);color:#fff;line-height:1.1}
 .bar2{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
 .bar2 i{display:block;height:100%;background:var(--sage);transition:width .8s}
 .gf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.gf strong{font-size:.9rem;color:var(--dk)}
-.gf .btn{padding:9px 18px}
+.gf strong{font-size:.92rem;color:var(--dk)}
+.gf .btn{width:100%;padding:10px 18px}
 .note{font-size:.88rem;color:var(--mu)}
 
 /* Formulários */
@@ -747,7 +747,7 @@ function brcode(v){
 
 /* Cotas de presentes */
 let gift = null, opener = null, valor = 0, forma = 'PIX', tAbrir = 0, tForm = 0;
-$('gifts').innerHTML = GIFTS.map((g, i) => `<article class="g"><h3 class="cal">${esc(g.t)}</h3><p>${esc(g.d)}</p><div class="bar2" id="pb${i}" role="progressbar" aria-label="Arrecadado em ${esc(g.t)}" aria-valuemin="0" aria-valuemax="${g.meta}" aria-valuenow="0"><i id="pi${i}" style="width:0"></i></div><small class="note" id="pa${i}" style="display:block;margin:6px 0 14px">${brl(0)} de ${brl(g.meta)}</small><div class="ft"><strong>Meta ${brl(g.meta)}</strong><button class="btn" data-i="${i}" type="button">Contribuir</button></div></article>`).join('');
+$('gifts').innerHTML = GIFTS.map((g, i) => `<article class="g"><h3 class="cal">${esc(g.t)}</h3><p>${esc(g.d)}</p><div class="bar2" id="pb${i}" role="progressbar" aria-label="Arrecadado em ${esc(g.t)}" aria-valuemin="0" aria-valuemax="${g.meta}" aria-valuenow="0"><i id="pi${i}" style="width:0"></i></div><small class="note" id="pa${i}" style="display:block;margin:6px 0 14px">${brl(0)} de ${brl(g.meta)}</small><div class="gf"><strong>Meta ${brl(g.meta)}</strong><button class="btn" data-i="${i}" type="button">Contribuir</button></div></article>`).join('');
 $('gifts').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) abrir(GIFTS[b.dataset.i], b); };
 
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
