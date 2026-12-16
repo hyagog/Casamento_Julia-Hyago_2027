@@ -345,14 +345,22 @@ input,select,textarea{border-color:#c3cfe0}
 .luz path{stroke:#1f3a5f}
 .cena path,.cena ellipse{filter:hue-rotate(140deg)}
  
- /* ===== FOTO DO CASAL FIXA NO FUNDO (SEM O FUNDO ANTIGO) ===== */
+ /* ===== FOTO DO CASAL FIXA NO FUNDO (VERTICAL NO CELULAR / HORIZONTAL NO PC) ===== */
 :root{
-  --foto-fundo: url('img/fundo.jpg'); /* caminho da sua foto */
-  --opacidade-foto: .20;              /* ajuste entre .12 (mais clara) e .30 (mais forte) */
-  --posicao-foto: center 25%;         /* ajuste o enquadramento vertical */
+  /* Padrão: Celular e telas verticais */
+  --foto-fundo: url('img/fundo-vertical.jpg');
+  --posicao-foto: center 20%;
+  --opacidade-foto: .20;
 }
 
-/* Fundo base totalmente branco/limpo, sem textura de papel */
+/* Computador, notebook e telas horizontais */
+@media (orientation: landscape){
+  :root{
+    --foto-fundo: url('img/fundo-horizontal.jpg');
+    --posicao-foto: center 30%;
+  }
+}
+
 body{background:#ffffff}
 
 .bg-casal{
@@ -361,7 +369,7 @@ body{background:#ffffff}
   z-index:0;
   pointer-events:none;
   opacity:0;
-  background:#ffffff; /* removeu o var(--t1) daqui */
+  background:#ffffff;
   transition:opacity 2.2s ease .4s;
 }
 .bg-casal::after{
@@ -373,16 +381,20 @@ body{background:#ffffff}
 }
 body.show .bg-casal{opacity:1}
 
-/* Garante que o site role por cima da foto fixa */
 #site{position:relative;z-index:1}
 
-/* Zera TODOS os fundos, texturas e degradês antigos das seções */
 .inv,
 .hs,
 .sec,
 .sec:nth-of-type(even){
   background:transparent !important;
   background-image:none !important;
+}
+
+.card,.g{
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
 }
 
 /* Cartões levemente translúcidos para garantir leitura sobre a foto */
