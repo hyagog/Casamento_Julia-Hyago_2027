@@ -226,19 +226,114 @@ footer .cal{color:#fff;font-size:2.6rem;margin:0}
 @media(max-width:480px){.cd{flex-wrap:nowrap;gap:clamp(5px,2vw,10px)}.cd div{flex:1 1 0;min-width:0;max-width:80px;padding:10px 2px}.cd b{font-size:clamp(1.25rem,6.2vw,2rem)}.cd span{font-size:.68rem}}
 </style>
  <style>
-/* ===== AZUL MARINHO ===== */
+/* ===== TEMA AZUL MARINHO (SITE) + ENVELOPE BRANCO BEGE ===== */
 :root{--sage:#5d7ba6;--dk:#1f3a5f;--dk2:#142b4a;--soft:#f1f4f9;--line:#d6deea}
 
-/* Envelope */
-#intro{background:#1b2f4f}
-.eb{background:linear-gradient(#2c4a75,#16294a 60%,#233f68)}
-/* a arte do envelope era verde: gira o matiz para azul e escurece */
-.bd,.tfi{filter:hue-rotate(137deg) saturate(1.3) brightness(.62)}
-/* o brilho dourado das letras volta à cor original */
-.bd::after,.tfi::after{filter:hue-rotate(-137deg) saturate(.77) brightness(1.6) drop-shadow(0 0 2px rgba(255,196,80,.85))}
-.dica{color:#1f3a5f}
+/* Fundo escuro elegante para destacar a silhueta e a dobra do papel claro */
+#intro{background:radial-gradient(circle at 50% 44%,#243f66,#13233d)}
 
-/* Site */
+/* Enquadramento dinâmico: recua suavemente ao abrir para mostrar a aba inteira dobrando */
+.env{perspective:880px;filter:drop-shadow(0 22px 44px rgba(5,12,26,.45));transition:transform 2.4s cubic-bezier(.32,.72,.24,1) .2s}
+.env.open{transform:translateY(19dvh) scale(.68)}
+
+/* Interior do envelope em papel bege levemente sombreado */
+.eb{z-index:0;background:linear-gradient(180deg,#e6ddcc 0%,#d9ceba 58%,#e3d9c6 100%),var(--t1);background-blend-mode:multiply;box-shadow:inset 0 12px 28px rgba(65,48,28,.2)}
+
+/* Cartão interno com acabamento de papelaria fina */
+.ci{z-index:2;background:#fffdf9 var(--t1);box-shadow:0 6px 20px rgba(45,35,20,.16),inset 0 0 0 8px #fffdf9,inset 0 0 0 9px rgba(31,58,95,.2);transition:none}
+.env.open .ci{animation:cartaSai 1.9s cubic-bezier(.22,1,.36,1) 1.75s forwards}
+@keyframes cartaSai{
+  0%{transform:translateY(0) rotate(0deg)}
+  45%{transform:translateY(-24%) rotate(-.45deg)}
+  100%{transform:translateY(-42%) rotate(0deg)}
+}
+
+/* Bolso frontal do envelope em branco-bege */
+.bd{z-index:3;background:none;filter:drop-shadow(0 -3px 6px rgba(55,42,24,.15))}
+.sp{position:absolute;inset:0;background:var(--img) 0 0/100% 100%;filter:grayscale(.86) sepia(.23) hue-rotate(-12deg) brightness(1.22) contrast(.93)}
+
+/* Sombra física projetada pela aba sobre o envelope */
+.fsh{inset:0;z-index:4;width:100%;height:100%;pointer-events:none;filter:blur(2.5px);transform:translateY(1.5px)}
+.env.open .fsh{animation:sombraCai 1.6s ease-out forwards}
+@keyframes sombraCai{
+  0%{opacity:1;transform:translateY(1.5px);filter:blur(2.5px)}
+  20%{opacity:.85;transform:translateY(9px);filter:blur(6px)}
+  100%{opacity:0;transform:translateY(34px);filter:blur(18px)}
+}
+
+/* ===== ABA ARTICULADA EM 3 SEGMENTOS (CURVATURA REAL DE PAPEL) ===== */
+.tf,.tf2,.tf3{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;pointer-events:none;transition:none}
+.tf{z-index:6;transform-origin:50% 0}
+.tf2{transform-origin:50% 17%;transform:translateZ(.12px)}
+.tf3{transform-origin:50% 34%;transform:translateZ(.12px)}
+
+/* Faces externas (frente da aba) */
+.s1f,.s2f,.s3f,.s1b,.s2b,.s3b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.s1f,.s2f,.s3f{transform:translateZ(.2px)}
+.s1f,.s1b{clip-path:polygon(0 0,100% 0,83.1% 17.2%,16.9% 17.2%)}
+.s2f,.s2b{clip-path:polygon(16.7% 17%,83.3% 17%,66.4% 34.2%,33.6% 34.2%)}
+.s3f,.s3b{clip-path:polygon(33.4% 34%,66.6% 34%,50% 50.9%)}
+
+/* Luz e sombra de flexão na face externa do papel */
+.s1f::before,.s2f::before,.s3f::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(70,52,30,.22) 0%,rgba(255,255,255,.42) 42%,rgba(80,60,35,.18) 100%);opacity:0}
+.env.open .s1f::before,.env.open .s2f::before,.env.open .s3f::before{animation:luzExterna 1.7s ease forwards}
+@keyframes luzExterna{0%{opacity:0}45%{opacity:.75}100%{opacity:.95}}
+
+/* Brilho dourado preservado sem distorção de filtro */
+.bd::after,.s1f::after,.s2f::after,.s3f::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:var(--lum) 0 0/100% 100%;filter:drop-shadow(0 0 2px rgba(255,196,80,.85));-webkit-mask-image:radial-gradient(circle at 50% 50.9%,#000 calc(var(--rl,140%) - 24%),transparent var(--rl,140%));mask-image:radial-gradient(circle at 50% 50.9%,#000 calc(var(--rl,140%) - 24%),transparent var(--rl,140%))}
+.env.glow .bd::after,.env.glow .s1f::after,.env.glow .s2f::after,.env.glow .s3f::after{animation:rel 2.6s ease-in-out forwards}
+
+/* Faces internas (verso do papel branco-bege quando aberto) */
+.s1b,.s2b,.s3b{background:linear-gradient(180deg,#ebe2d1 0%,#f6f0e4 42%,#eee6d6 100%),var(--t1);background-blend-mode:multiply}
+.s1b{transform:rotateY(180deg) translateZ(.28px);box-shadow:inset 0 8px 14px rgba(80,62,38,.18)}
+.s2b,.s3b{transform:rotateY(180deg) translateZ(.18px)}
+.s1b::before,.s2b::before,.s3b::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(75,58,36,.34) 0%,rgba(75,58,36,.12) 10%,rgba(255,255,255,.28) 38%,rgba(60,45,25,.2) 100%);opacity:1}
+.env.open .s1b::before,.env.open .s2b::before,.env.open .s3b::before{animation:luzInterna 3.2s ease forwards}
+@keyframes luzInterna{0%,48%{opacity:1}82%,100%{opacity:.28}}
+
+/* Lacre de cera frente e verso (acompanha a ponta do papel em 3D) */
+.tfs,.tfsb{position:absolute;left:50%;top:50.9%;width:30.5%;aspect-ratio:1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--seal) center/100% 100%}
+.tfs{transform:translate(-50%,-50%) translateZ(1.2px)}
+.tfsb{transform:translate(-50%,-50%) rotateY(180deg) translateZ(-.45px);filter:brightness(.82) contrast(.92)}
+
+/* Movimento orgânico: ponta descola primeiro -> papel arqueia -> dobra e assenta com elasticidade */
+.env.open .tf{animation:papelBase 3.2s cubic-bezier(.38,.04,.22,1) forwards}
+.env.open .tf2{animation:papelMeio 3.2s cubic-bezier(.38,.04,.22,1) forwards}
+.env.open .tf3{animation:papelPonta 3.2s cubic-bezier(.38,.04,.22,1) forwards}
+
+@keyframes papelBase{
+  0%{transform:rotateX(0deg);z-index:6}
+  12%{transform:rotateX(8deg) rotateZ(-.35deg);z-index:6}
+  20%{transform:rotateX(6deg) rotateZ(.15deg);z-index:6}
+  52%{transform:rotateX(91deg) rotateZ(-.1deg);z-index:6}
+  53%{transform:rotateX(94deg);z-index:1}
+  80%{transform:rotateX(170deg);z-index:1}
+  91%{transform:rotateX(160deg);z-index:1}
+  100%{transform:rotateX(165deg);z-index:1}
+}
+@keyframes papelMeio{
+  0%{transform:translateZ(.12px) rotateX(0deg)}
+  12%{transform:translateZ(.12px) rotateX(15deg)}
+  20%{transform:translateZ(.12px) rotateX(12deg)}
+  44%{transform:translateZ(.12px) rotateX(21deg)}
+  76%{transform:translateZ(.12px) rotateX(8deg)}
+  91%{transform:translateZ(.12px) rotateX(4deg)}
+  100%{transform:translateZ(.12px) rotateX(6deg)}
+}
+@keyframes papelPonta{
+  0%{transform:translateZ(.12px) rotateX(0deg)}
+  12%{transform:translateZ(.12px) rotateX(26deg)}
+  20%{transform:translateZ(.12px) rotateX(19deg)}
+  42%{transform:translateZ(.12px) rotateX(24deg)}
+  76%{transform:translateZ(.12px) rotateX(10deg)}
+  91%{transform:translateZ(.12px) rotateX(5deg)}
+  100%{transform:translateZ(.12px) rotateX(7deg)}
+}
+
+.dica{color:#1f3a5f;background:rgba(255,252,246,.9);transition:opacity .5s,transform .5s}
+#intro.abrindo .dica{opacity:0;transform:translateY(8px);pointer-events:none}
+
+/* Site (mantém identidade azul marinho) */
 .inv{background:radial-gradient(ellipse at 15% 10%,rgba(93,123,166,.35),transparent 55%),radial-gradient(ellipse at 90% 85%,rgba(226,208,150,.3),transparent 55%),var(--t1) #f7f1e1;background-size:auto,auto,700px}
 header#topo{background:linear-gradient(rgba(31,58,95,.78),rgba(20,43,74,.88)),var(--t2),var(--sage)}
 .inv .cd div{border-color:#c3cfe0}
@@ -246,28 +341,6 @@ input,select,textarea{border-color:#c3cfe0}
 .orn g{stroke:#1f3a5f}.orn circle{fill:#1f3a5f}
 .luz path{stroke:#1f3a5f}
 .cena path,.cena ellipse{filter:hue-rotate(140deg)}
-
-/* ===== ENVELOPE ABRINDO COM DOBRA DE PAPEL (lento) ===== */
-.tf{transition:none}
-.tfb{background:linear-gradient(#2e4d7a,#1c3659)}
-.env.open .tf{transform:rotateX(180deg);animation:dobra 4.4s cubic-bezier(.42,0,.25,1) forwards}
-@keyframes dobra{
-  0%{transform:rotateX(0)}
-  28%{transform:rotateX(34deg)}
-  52%{transform:rotateX(92deg) scaleY(.985)}
-  78%{transform:rotateX(156deg)}
-  100%{transform:rotateX(180deg)}
-}
-/* sombra de dobra na face externa da aba */
-.tfi::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,10,.6));opacity:0}
-.env.open .tfi::before{animation:sombra 4.4s ease forwards}
-@keyframes sombra{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
-/* face interna começa escura e ganha luz ao abrir */
-.tfb::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(255,255,255,.3),rgba(5,15,40,.5));opacity:1}
-.env.open .tfb::before{animation:luz 4.4s ease forwards}
-@keyframes luz{0%,50%{opacity:1}100%{opacity:0}}
-/* carta sobe devagar depois que a aba abriu */
-.ci{transition:transform 2.8s ease 2.2s}
 </style>
 <noscript><style>#intro{display:none}body:not(.show){overflow:auto}#site{opacity:1;height:auto;overflow:visible}</style></noscript>
 </head>
@@ -276,10 +349,25 @@ input,select,textarea{border-color:#c3cfe0}
 <div id="intro">
  <div class="env" id="env">
   <div class="eb"></div>
-  <div class="ci"><small>Você está convidado</small><b>Júlia & Hyago</b><span>22 · 08 · 2027</span></div>
-  <div class="bd"></div>
-  <div class="tf"><div class="tfi"></div><div class="tfb"></div><div class="tfs"></div></div>
-  
+  <div class="ci"><small>Você está convidado</small><b>Júlia &amp; Hyago</b><span>22 · 08 · 2027</span></div>
+  <div class="bd"><div class="sp"></div></div>
+  <svg class="fsh" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+   <polyline points="0,0 50,50.9 100,0" fill="none" stroke="rgba(68,50,28,.34)" stroke-width="1.5"/>
+  </svg>
+  <div class="tf">
+   <div class="s1f"><div class="sp"></div></div>
+   <div class="s1b"></div>
+   <div class="tf2">
+    <div class="s2f"><div class="sp"></div></div>
+    <div class="s2b"></div>
+    <div class="tf3">
+     <div class="s3f"><div class="sp"></div></div>
+     <div class="s3b"></div>
+     <div class="tfs"></div>
+     <div class="tfsb"></div>
+    </div>
+   </div>
+  </div>
   <button class="sl" id="selo" type="button" aria-label="Abrir o convite"></button>
  </div>
  <p class="dica">Toque no selo para abrir ♪</p>
@@ -497,10 +585,11 @@ let aberto = false;
 $('selo').onclick = () => {
   if (aberto) return;
   aberto = true;
-  const e = $('env');
+  const e = $('env'), intro = $('intro');
+  intro.classList.add('abrindo');
   e.classList.add('glow'); Som.magia();
-  setTimeout(() => { e.classList.add('open'); Som.abre(); }, reduz ? 0 : 3200);
-  setTimeout(() => { entrar(); $('intro').inert = true; }, reduz ? 0 : 9200);
+  setTimeout(() => { e.classList.add('open'); Som.abre(); }, reduz ? 0 : 850);
+  setTimeout(() => { entrar(); intro.inert = true; }, reduz ? 0 : 5800);
 };
 
 /* ===== Rolagem ===== */
