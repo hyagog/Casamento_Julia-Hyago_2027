@@ -72,6 +72,14 @@ body.show #intro::after{animation:nevoa 2.6s ease forwards}
 .fm{--k:.55;position:fixed;inset:0;z-index:40;pointer-events:none}
 @media(min-width:700px){.fm{--k:.8}}
 @media(min-width:1100px){.fm{--k:1}}
+/* Celular: só os cantos, sem trepadeiras no meio, para não cobrir o texto */
+@media(max-width:699px){
+  .fm .c,.fm .e{display:none}
+  .fm .d{width:calc(280px*var(--k)*.72)}
+  .fm .f{width:calc(200px*var(--k)*.72)}
+  .fm .a{aspect-ratio:121/140;background-position:top;background-size:100% auto;
+    -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+}
 .fm i{position:absolute;background:center/100% 100% no-repeat;opacity:.95}
 .fm .a{top:0;left:0;width:calc(121px*var(--k));aspect-ratio:121/364}
 .fm .b{top:0;right:0;width:calc(85px*var(--k));aspect-ratio:85/160}
@@ -486,7 +494,7 @@ body.show .bg-casal{opacity:1}
    <!-- Honeypot: invisível para humanos; robôs costumam preenchê-lo -->
    <p style="display:none" aria-hidden="true"><label>Não preencha este campo se você for humano: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
    <div class="two">
-    <div><label for="rn">Nome completo</label><input id="rn" name="nome" required autocomplete="name" placeholder="Nome Sobrenome"></div>
+    <div><label for="rn">Nome completo</label><input id="rn" name="nome" required autocomplete="name" placeholder="Ex: Ana Silva"></div>
     <div><label for="rp">Você irá ao evento?</label>
      <select id="rp" name="presenca" required><option value="">Selecione...</option><option>Sim, estarei lá com alegria!</option><option>Infelizmente, não poderei comparecer.</option></select></div>
    </div>
