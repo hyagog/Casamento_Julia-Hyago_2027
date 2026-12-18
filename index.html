@@ -80,8 +80,8 @@ body.show #intro::after{animation:nevoa 2.6s ease forwards}
   #site .fm .c,#site .fm .e{display:none}
   #site .fm{--k:.75}                              /* rosas maiores no celular */
   #site .fm .a,#site .fm .b{top:18px}              /* cantos de cima um pouco mais para baixo */
-  #site .fm .a{aspect-ratio:121/140;background-position:top;background-size:100% auto;
-    -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+  #site .fm .a{aspect-ratio:121/250;background-position:top;background-size:100% auto;
+    -webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
 }
 .fm i{position:absolute;background:center/100% 100% no-repeat;opacity:.95}
 .fm .a{top:0;left:0;width:calc(121px*var(--k));aspect-ratio:121/364}
@@ -733,7 +733,7 @@ const Petalas = (() => {
     }
     sujo = true;
   }
-  const fadeA = (fd, y) => { if (!fd) return 1; const f = (y - (fd.top + fd.height * .7)) / (fd.height * .3); return 1 - Math.max(0, Math.min(1, f)); };
+  const fadeA = (fd, y) => { if (!fd) return 1; const f = (y - (fd.top + fd.height * .8)) / (fd.height * .2); return 1 - Math.max(0, Math.min(1, f)); };
   function desenhaRosas(){
     xr.setTransform(1, 0, 0, 1, 0, 0); xr.clearRect(0, 0, cr.width, cr.height);
     if (FATLAS.complete && FATLAS.naturalWidth) for (const f of F){        // folhas presas (embaixo das rosas)
@@ -796,10 +796,10 @@ const Petalas = (() => {
     p.ux = ux; p.uy = uy; p.dist = q.rr * (.45 + Math.random() * .25);
     p.rot0 = Math.atan2(uy, ux) + Math.PI / 2; p.rot = p.rot0;
     p.s = Math.max(14, Math.min(46, q.rr * 1.0)) * (.85 + Math.random() * .3);
-    p.fase = inicio ? 1 : 0; p.dur = .75 + Math.random() * .45; p.esp = inicio ? 0 : Math.random() * .25;
+    p.fase = inicio ? 1 : 0; p.dur = .55 + Math.random() * .35; p.esp = inicio ? 0 : Math.random() * .25;
     p.x = p.ox; p.y = p.oy;
-    p.vx = ux * (25 + Math.random() * 25) + (q.esq ? 1 : -1) * 6; p.vy = uy * 15 - 10;
-    p.vt = 26 + Math.random() * 26; p.amp = 14 + Math.random() * 24; p.fr = .5 + Math.random() * .8; p.ph = Math.random() * 6.28;
+    p.vx = ux * (25 + Math.random() * 25) + (q.esq ? 1 : -1) * 6; p.vy = uy * 15 + 12;
+    p.vt = 36 + Math.random() * 30; p.amp = 14 + Math.random() * 24; p.fr = .5 + Math.random() * .8; p.ph = Math.random() * 6.28;
     p.vr = (Math.random() - .5) * 1.8; p.fl = 0; p.vf = 1.2 + Math.random() * 2;
     if (inicio){ p.x += (Math.random() - .3) * 60; p.y += Math.random() * H * .9; p.vy = p.vt; p.fl = Math.random() * 6; }
     P.push(p);
@@ -832,8 +832,8 @@ const Petalas = (() => {
       let peladas = 0, vis = 0;
       for (const q of R){
         if (!q.vis) continue; vis++;
-        const f = Math.max(0, Math.min(1, (f0 - q.j) / .7)), alvo = Math.min(NE - 1, Math.floor(f * NE));
-        if (q.e < alvo && q.t >= 1 && t - q.ult > 300){   // perde uma camada: as pétalas dela se soltam em volta
+        const f = Math.max(0, Math.min(1, (f0 - q.j * .5) / .8)), alvo = desce < 80 + q.j * 1100 ? 0 : Math.min(NE - 1, 1 + Math.floor(f * (NE - 1)));
+        if (q.e < alvo && q.t >= 1 && t - q.ult > 220){   // perde uma camada: as pétalas dela se soltam em volta
           q.de = q.e; q.e++; q.t = 0; q.ult = t;
           const cap = mob() ? 70 : 150, livre = Math.max(0, cap - P.length);   // limite para não pesar
           const n = Math.min(livre, q.r < 16 ? 2 : (mob() ? 3 : 4) + ((Math.random() * 2) | 0)), a0 = Math.random() * 6.28;
