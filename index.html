@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#1b2f4f">
+<meta name="theme-color" content="#2f3a1e">
 <title>Casamento Júlia & Hyago</title>
 <meta name="description" content="Júlia e Hyago vão se casar em 22 de agosto de 2027, em Itu - SP. Toque no selo para abrir o convite, confirme sua presença e veja a lista de presentes.">
 <meta property="og:type" content="website">
@@ -78,9 +78,8 @@ body.show #intro::after{animation:nevoa 2.6s ease forwards}
 /* Celular: só os cantos, sem trepadeiras no meio, para não cobrir o texto */
 @media(max-width:699px){
   #site .fm .c,#site .fm .e{display:none}
-  #site .fm .xg,#site .fm .xh{display:block}   /* raminhos extras nas laterais, só no celular */
-  #site .fm .d{width:calc(280px*var(--k)*.72)}
-  #site .fm .f{width:calc(200px*var(--k)*.72)}
+  #site .fm{--k:.75}                              /* rosas maiores no celular */
+  #site .fm .a,#site .fm .b{top:18px}              /* cantos de cima um pouco mais para baixo */
   #site .fm .a{aspect-ratio:121/140;background-position:top;background-size:100% auto;
     -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 }
@@ -255,8 +254,8 @@ footer .cal{color:#fff;font-size:2.6rem;margin:0}
 /* ===== TEMA VERDE MUSGO (SITE) + ENVELOPE BRANCO BEGE ===== */
 :root{--sage:#7a8c4a;--dk:#4e5f2b;--dk2:#3a4720;--soft:#f1f4f9;--line:#d6deea}
 
-/* Fundo escuro elegante para destacar a silhueta e a dobra do papel claro */
-#intro{background:radial-gradient(circle at 50% 44%,#243f66,#13233d)}
+/* Fundo verde musgo escuro para destacar a silhueta e a dobra do papel claro */
+#intro{background:radial-gradient(circle at 50% 44%,#5a6b3a,#2f3a1e)}
 
 /* Enquadramento dinâmico: recua bem devagar ao abrir */
 .env{perspective:880px;will-change:transform;transition:transform 4.2s cubic-bezier(.25,.68,.2,1) .35s}
@@ -336,8 +335,8 @@ footer .cal{color:#fff;font-size:2.6rem;margin:0}
 /* Site (mantém o verde musgo) */
 .inv{background:radial-gradient(ellipse at 15% 10%,rgba(122,140,74,.35),transparent 55%),radial-gradient(ellipse at 90% 85%,rgba(226,208,150,.3),transparent 55%),var(--t1) #f7f1e1;background-size:auto,auto,700px}
 header#topo{background:linear-gradient(rgba(78,95,43,.78),rgba(58,71,32,.88)),var(--t2),var(--sage)}
-.inv .cd div{border-color:#c3cfe0}
-input,select,textarea{border-color:#c3cfe0}
+.inv .cd div{border-color:#cdd5b8}
+input,select,textarea{border-color:#cdd5b8}
 .orn g{stroke:#4e5f2b}.orn circle{fill:#4e5f2b}
 .luz path{stroke:#4e5f2b}
 .cena path,.cena ellipse{filter:hue-rotate(140deg)}
@@ -587,36 +586,6 @@ const Som = (() => {
     PASSOS.forEach((p, k) => tom(c, out, hz(p === 3 ? tr[0] + 12 : tr[p]), t + k * S, 1.4, k === 0 ? .05 : .034, 'triangle'));
     me.forEach((m, k) => tom(c, out, hz(m), t + k * 4 * S + .02, 2.6, .045, 'sine'));
   }
-  /* som de papel: chiado suave + estalinhos de dobra, gerado na hora (sem arquivos) */
-  function papel(c, out, t, dur, estalos, vol, forma, f1, f2){
-    const n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-    let est = 0, dec = 0;
-    for (let i = 0; i < n; i++){
-      const e = forma(i / n);
-      if (Math.random() < estalos * e / c.sampleRate){ est = (.3 + Math.random() * .7) * (Math.random() < .5 ? -1 : 1); dec = Math.exp(-1 / (c.sampleRate * (.0008 + Math.random() * .004))); }
-      est *= dec;
-      d[i] = (Math.random() * 2 - 1) * .22 * e + est * (.5 + Math.random() * .5);
-    }
-    const s = c.createBufferSource(), hp = c.createBiquadFilter(), bp = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = b; hp.type = 'highpass'; hp.frequency.value = 450; lp.type = 'lowpass'; lp.frequency.value = 9000;
-    bp.type = 'peaking'; bp.Q.value = .9; bp.gain.value = 6; bp.frequency.setValueAtTime(f1, t); bp.frequency.exponentialRampToValueAtTime(f2, t + dur);
-    g.gain.value = vol; s.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(g); g.connect(out); s.start(t);
-  }
-  function ar(c, out, t, dur, vol){   /* deslocamento de ar da aba abrindo */
-    const n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = 'lowpass';
-    f.frequency.setValueAtTime(250, t); f.frequency.linearRampToValueAtTime(900, t + dur * .4); f.frequency.linearRampToValueAtTime(300, t + dur);
-    g.gain.value = vol; s.connect(f); f.connect(g); g.connect(out); s.start(t);
-  }
-  /* toque no selo: o lacre descolando do papel */
-  function magia(c, out, t){ papel(c, out, t, .55, 260, .16, x => x < .08 ? x / .08 : Math.pow(1 - x, 1.6), 2200, 3200); }
-  /* aba abrindo devagar, depois o cartão deslizando para fora */
-  function abre(c, out, t){
-    papel(c, out, t, 2.4, 70, .14, x => (x < .1 ? x / .1 : 1) * (.35 + .65 * Math.exp(-Math.pow((x - .2) / .14, 2)) + .4 * Math.exp(-Math.pow((x - .55) / .12, 2))) * (1 - Math.pow(x, 3)), 1800, 3600);
-    ar(c, out, t + .2, 2.2, .06);
-    papel(c, out, t + 3.1, 1.6, 14, .11, x => Math.sin(Math.PI * Math.pow(x, .7)), 1300, 3800);
-  }
   function ui(){ const b = document.getElementById('som'); if (b) b.setAttribute('aria-pressed', String(!mudo)); }
   function iniciar(){
     if (ctx){ if (ctx.state === 'suspended') ctx.resume(); return true; }
@@ -630,8 +599,8 @@ const Som = (() => {
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden){ ctx.suspend(); if (el) el.pause(); } else { ctx.resume(); if (el) el.play().catch(() => {}); } });
   ui();
   return {
-    magia(){ if (!iniciar()) return; carregar(); magia(ctx, mestre, ctx.currentTime + .05); },
-    abre(){ if (ctx) abre(ctx, mestre, ctx.currentTime + .05); },
+    magia(){ if (!iniciar()) return; carregar(); },   // envelope sem efeito sonoro: só prepara a música
+    abre(){},
     site(){
       if (!iniciar() || ligada) return; ligada = true; carregar();
       (carregando || Promise.resolve()).then(() => {
@@ -650,7 +619,7 @@ const Som = (() => {
     estado(){ return {ctx: ctx && ctx.state, compassos: comp, mudo, arquivo: !!buf, elemento: !!el}; },
     async teste(){   /* renderiza alguns segundos sem tocar, para conferir volume/estouro */
       const c = new OfflineAudioContext(2, 44100 * 12, 44100), m = c.createGain(); m.gain.value = 2.2; m.connect(c.destination);
-      const e = cadeia(c, m); magia(c, m, .1); abre(c, m, 3); compasso(c, e, 5, 0); compasso(c, e, 5 + BAR, 1);
+      const e = cadeia(c, m); compasso(c, e, 5, 0); compasso(c, e, 5 + BAR, 1);
       const d = (await c.startRendering()).getChannelData(0); let pk = 0, q = 0; for (let i = 0; i < d.length; i++){ pk = Math.max(pk, Math.abs(d[i])); q += d[i] * d[i]; }
       return {pico: +pk.toFixed(3), rms: +Math.sqrt(q / d.length).toFixed(4)};
     }
@@ -742,6 +711,7 @@ const Petalas = (() => {
       const f = {k, x, y, w, h, ax, ay, caiu: false, cresce: 1, q: por[k][d], j: Math.random() * .25}; F.push(f); por[k][d].folhas.push(f);
     }
   }
+  const recorte = (k, r) => (mob() && (k === 'a' || k === 'b')) ? {left: r.left, top: 0, width: r.width, height: r.bottom} : r;
   function mapa(){
     const cx = {};
     for (const k in ROSAS){ const el = document.querySelector('.fm .' + k); cx[k] = el ? el.getBoundingClientRect() : null; }
@@ -750,7 +720,7 @@ const Petalas = (() => {
       if (!r || !r.width || !r.height) continue;
       const e = r.width / ROSAS[q.k].w;
       q.sx = r.left + q.x * e; q.sy = r.top + q.y * e; q.d = 2.3 * q.r * e; q.rr = q.r * e;
-      q.clip = r; q.esq = r.left + r.width / 2 < W / 2;
+      q.clip = recorte(q.k, r); q.esq = r.left + r.width / 2 < W / 2;
       q.fade = (mob() && q.k === 'a') ? r : null;        // no celular o buquê de cima some aos poucos
       if (q.y * e - q.rr * .6 > r.height) continue;
       q.vis = true;
@@ -758,7 +728,7 @@ const Petalas = (() => {
     for (const f of F){
       const r = cx[f.k]; f.vis = !!(r && r.width && r.height); if (!f.vis) continue;
       const e = r.width / ROSAS[f.k].w;                 // atlas das folhas: 2 px por unidade
-      f.sx = r.left + (f.x + f.w / 2) / 2 * e; f.sy = r.top + (f.y + f.h / 2) / 2 * e; f.k2 = e / 2; f.clip = r;
+      f.sx = r.left + (f.x + f.w / 2) / 2 * e; f.sy = r.top + (f.y + f.h / 2) / 2 * e; f.k2 = e / 2; f.clip = recorte(f.k, r);
       f.fade = (mob() && f.k === 'a') ? r : null;
     }
     sujo = true;
