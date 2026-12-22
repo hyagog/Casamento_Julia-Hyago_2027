@@ -403,6 +403,13 @@ body.show .bg-casal{opacity:1}
 #capa{justify-content:center;gap:18px}
 #capa .rol2{margin-top:36px}
 }
+/* Flores e pétalas passam por trás dos textos, cartões e botões */
+#site .fm,#rosas,#petalas{z-index:0}
+#site>header,#site>section,#site>footer,#contagem{position:relative;z-index:1}
+
+/* Botão para pular a introdução */
+#pular{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:40;padding:10px 18px;border:1px solid rgba(78,95,43,.4);border-radius:999px;background:rgba(255,252,246,.92);color:var(--dk);font:inherit;font-size:.95rem;cursor:pointer}
+
 /* Contagem regressiva: as 4 caixas sempre cabem na largura do celular, sem texto vazando */
 #cd{width:100%;max-width:400px;margin-left:auto;margin-right:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,2.2vw,12px)}
 #cd div{min-width:0;max-width:none;padding:12px 2px;overflow:hidden}
@@ -437,6 +444,7 @@ body.show .bg-casal{opacity:1}
   </div>
   <button class="sl" id="selo" type="button" aria-label="Abrir o convite"></button>
  </div>
+ <button id="pular" type="button">Pular introdução</button>
  <p class="dica">Toque no selo para abrir ♪</p>
 </div>
 
@@ -687,15 +695,22 @@ function abrirAba(env, rapido){
   q('.tf').animate([{zIndex: 1}, {zIndex: 1}], {duration: 1, delay: tz * dur, fill: 'forwards'});
 }
 
-let aberto = false;
+let aberto = false, entrou = false, tAba = 0, tEntra = 0;
+function mostrarConvite(){
+  if (entrou) return;
+  entrou = true; clearTimeout(tAba); clearTimeout(tEntra);
+  const intro = $('intro');
+  entrar(); intro.inert = true; setTimeout(() => { intro.style.display = 'none'; }, reduz ? 0 : 3200);
+}
+$('pular').onclick = () => { aberto = true; $('intro').classList.add('abrindo'); mostrarConvite(); };
 $('selo').onclick = () => {
   if (aberto) return;
   aberto = true;
   const e = $('env'), intro = $('intro');
   intro.classList.add('abrindo');
   e.classList.add('glow'); Som.magia();
-  setTimeout(() => { abrirAba(e, reduz); e.classList.add('open'); Som.abre(); }, reduz ? 0 : 7000);
-  setTimeout(() => { entrar(); intro.inert = true; setTimeout(() => { intro.style.display = 'none'; }, reduz ? 0 : 3200); }, reduz ? 0 : 13600);
+  tAba = setTimeout(() => { abrirAba(e, reduz); e.classList.add('open'); Som.abre(); }, reduz ? 0 : 7000);
+  tEntra = setTimeout(mostrarConvite, reduz ? 0 : 13600);
 };
 
 
