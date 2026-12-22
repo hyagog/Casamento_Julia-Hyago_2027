@@ -12,8 +12,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Você está convidado! Júlia & Hyago">
 <meta property="og:description" content="Toque no selo para abrir o convite. 22 de agosto de 2027, às 16h, em Itu - SP.">
-<!-- TROQUE pela URL real (https://seudominio.com/img/og.jpg), com 1200x630 -->
-<meta property="og:image" content="https://SEU-SITE/img/og.jpg">
+<!-- Se mudar de endereço, troque as duas URLs abaixo -->
+<meta property="og:url" content="https://hyagog.github.io/Casamento_Julia-Hyago_2027/">
+<meta property="og:image" content="https://hyagog.github.io/Casamento_Julia-Hyago_2027/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💍%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -528,6 +531,7 @@ body.show .bg-casal{opacity:1}
    <div id="rcbox" class="rcbox"></div>
    <p class="err" id="re" role="alert" hidden></p>
    <button class="btn" id="rb" type="submit">Confirmar Presença</button>
+   <button class="btn wa" id="rw" type="button" hidden>Responder pelo WhatsApp</button>
   </form>
   <div class="ok" id="ro" hidden><h3 class="cal" style="color:#fff;font-size:2.6rem">Obrigado!</h3><p>Sua resposta foi registrada com carinho.</p></div>
  </div></section>
@@ -559,6 +563,8 @@ body.show .bg-casal{opacity:1}
     <button class="btn alt" type="button" data-copy="c" style="width:100%">Copiar Pix Copia e Cola</button></div>
    <div id="x3" hidden><a class="btn" id="cl" target="_blank" rel="noopener" style="width:100%">Pagar com cartão (Mercado Pago)</a>
     <p class="note" style="margin-top:8px">Parcelamento em até 12x, com taxas do Mercado Pago aplicadas ao parcelamento.</p></div>
+   <div id="x4"><button class="btn" type="button" id="pago" style="width:100%">Já fiz o PIX</button>
+    <p class="note" id="pm" role="status" hidden></p></div>
    <p class="note">Depois de pagar, toque abaixo e <strong>anexe o comprovante</strong> na conversa do WhatsApp (o link não anexa arquivos sozinho).</p>
    <button class="btn wa" type="button" id="wa">Enviar comprovante por WhatsApp</button>
   </div>
@@ -1030,12 +1036,12 @@ $('ano').textContent = new Date(C.data).getFullYear();
 async function enviar(dados){
   if (!C.sheets) return false;
   try {
-    await fetch(C.sheets, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(dados)});
+    await fetch(C.sheets, {method:'POST', mode:'no-cors', keepalive:true, headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(dados)});
     return true;
   } catch (e) { return false; }
 }
 const waLink = txt => 'https://wa.me/' + C.whats + '?text=' + encodeURIComponent(txt);
-const wa = txt => { if (!window.open(waLink(txt), '_blank', 'noopener')) location.href = waLink(txt); };
+const wa = txt => { const j = window.open(waLink(txt), '_blank'); if (j) j.opener = null; else location.href = waLink(txt); };
 
 $('rf').addEventListener('focusin', () => { if (!tForm) tForm = Date.now(); });
 /* Netlify Forms: registro extra (com honeypot). Não bloqueia nem depende de nada. */
@@ -1053,13 +1059,13 @@ if (C.recaptcha){
   const sc = document.createElement('script'); sc.src = 'https://www.google.com/recaptcha/api.js?render=explicit&onload=rcOk'; sc.async = true; document.head.append(sc);
 }
 
-/* Envia para a planilha e LÊ a resposta ({ok, erro}); se o navegador não deixar ler, envia sem resposta */
+/* Envia para a planilha e LÊ a resposta ({ok, erro}). Sem resposta legível, NÃO diz que deu certo */
 async function enviarLer(d){
   try {
     const r = await fetch(C.sheets, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(d)});
     return await r.json();
   } catch (e) {
-    return {ok: await enviar(d), incerto: true};
+    return {ok: false, incerto: true};
   }
 }
 const MSG = {
@@ -1075,7 +1081,7 @@ $('rf').onsubmit = async e => {
   e.preventDefault();
   const f = e.target, err = $('re'), bt = $('rb');
   const erro = m => { err.textContent = m; err.hidden = false; };
-  err.hidden = true;
+  err.hidden = true; $('rw').hidden = true;
   if (!f.nome.value.trim() || !f.presenca.value) return erro('Preencha seu nome e escolha se você irá ao evento.');
   if (f['bot-field'] && f['bot-field'].value){ f.hidden = true; $('ro').hidden = false; return; }   /* honeypot: robô */
   let tok = '';
@@ -1096,6 +1102,9 @@ $('rf').onsubmit = async e => {
     f.hidden = true; $('ro').hidden = false; return;
   }
   if (rcId !== null) try { grecaptcha.reset(rcId); } catch (x) {}
+  const txt = 'Olá! Sou ' + d.nome + '. ' + d.presenca + (d.mensagem ? '\nMensagem: ' + d.mensagem : '');
+  $('rw').hidden = false; $('rw').onclick = () => wa(txt);
+  if (j.incerto) return erro('Não conseguimos confirmar se sua resposta foi salva. Verifique a internet e tente de novo, ou responda pelo WhatsApp.');
   erro((MSG[j.erro] || 'Não foi possível salvar sua confirmação agora. Tente de novo em instantes.') + (j.erro ? ' (código: ' + j.erro + ')' : ''));
 };
 
@@ -1119,7 +1128,7 @@ function brcode(v){
 }
 
 /* Cotas de presentes */
-let gift = null, opener = null, valor = 0, forma = 'PIX', tAbrir = 0, tForm = 0;
+let gift = null, opener = null, valor = 0, forma = 'PIX', tAbrir = 0, tForm = 0, pend = null;   /* pend: PIX ainda não informado como pago */
 $('gifts').innerHTML = GIFTS.map((g, i) => `<article class="g"><h3 class="cal">${esc(g.t)}</h3><p>${esc(g.d)}</p><div class="bar2" id="pb${i}" role="progressbar" aria-label="Arrecadado em ${esc(g.t)}" aria-valuemin="0" aria-valuemax="${g.meta}" aria-valuenow="0"><i id="pi${i}" style="width:0"></i></div><small class="note" id="pa${i}" style="display:block;margin:6px 0 14px">${brl(0)} de ${brl(g.meta)}</small><div class="gf"><strong>Meta ${brl(g.meta)}</strong><button class="btn" data-i="${i}" type="button">Contribuir</button></div></article>`).join('');
 $('gifts').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) abrir(GIFTS[b.dataset.i], b); };
 
@@ -1139,7 +1148,6 @@ function pintar(){
     $('pa' + i).textContent = brl(v) + ' de ' + brl(g.meta) + ' (' + (v > 0 && p < 1 ? '<1' : p) + '%)';
   });
 }
-function somar(nome, v){ const k = norm(nome); totais[k] = (totais[k] || 0) + v; pintar(); }
 
 async function carregarCotas(){
   if (!C.sheets) return;
@@ -1202,9 +1210,11 @@ $('f1').onsubmit = async e => {
   $('fb').disabled = true; $('fb').textContent = 'Aguarde...';
   let link = null;
   if (forma === 'Cartão') link = await criarCartao(d);
-  else { enviar({...d, tipo:'presente'}); somar(gift.t, valor); }
   $('fb').disabled = false; $('fb').textContent = 'Continuar';
   const card = forma === 'Cartão' && !!link;
+  /* PIX: só vai para a planilha quando a pessoa toca em "Já fiz o PIX" (ou envia o comprovante) */
+  pend = card ? null : {...d, tipo:'presente'};
+  $('x4').hidden = card; $('pago').hidden = false; $('pago').disabled = false; $('pago').textContent = 'Já fiz o PIX'; $('pm').hidden = true;
   $('qt').textContent = 'Quase lá, ' + nome + '!';
   $('qd').textContent = card ? 'Você vai pagar com cartão de crédito, em ambiente seguro do Mercado Pago, o valor de:'
     : (forma === 'Cartão' ? 'Não foi possível abrir o pagamento por cartão agora. Use o PIX abaixo, no valor de:' : 'Para contribuir com "' + gift.t + '", faça um PIX no valor de:');
@@ -1215,6 +1225,19 @@ $('f1').onsubmit = async e => {
   $('f1').hidden = true; $('f2').hidden = false;
   const p = [...$('f2').querySelectorAll('a,button')].find(x => x.offsetParent); if (p) p.focus();
 };
+
+/* Registra o PIX uma única vez */
+async function registrarPix(){
+  if (!pend) return;
+  const d = pend, bt = $('pago'), m = $('pm'); pend = null;
+  bt.disabled = true; bt.textContent = 'Registrando...';
+  const ok = await enviar(d);
+  if (gift.t !== d.presente || $('f2').hidden || pend) return;   /* a janela já mudou de presente */
+  m.hidden = false; bt.disabled = false; bt.textContent = 'Já fiz o PIX';
+  if (ok){ bt.hidden = true; m.textContent = 'Obrigado pelo carinho! Avisamos os noivos.'; }
+  else { pend = d; m.textContent = 'Sem conexão para registrar agora. Tente de novo ou envie o comprovante pelo WhatsApp.'; }
+}
+$('pago').onclick = registrarPix;
 
 /* Copiar */
 async function copiar(txt, btn){
@@ -1231,7 +1254,7 @@ async function copiar(txt, btn){
   setTimeout(() => btn.textContent = old, 2200);
 }
 $('f2').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) copiar(b.dataset.copy === 'k' ? C.pix : $('pc').value, b); };
-$('wa').onclick = () => wa('Olá! Sou ' + $('gn').value.trim() + '. Acabei de contribuir com ' + brl(valor) + ' na cota "' + gift.t + '" (' + (forma === 'Cartão' ? 'cartão de crédito' : 'PIX') + '). Estou enviando o comprovante! 🥂' + ($('gm').value.trim() ? '\n\nMensagem: ' + $('gm').value.trim() : ''));
+$('wa').onclick = () => { registrarPix(); wa('Olá! Sou ' + $('gn').value.trim() + '. Acabei de contribuir com ' + brl(valor) + ' na cota "' + gift.t + '" (' + (forma === 'Cartão' ? 'cartão de crédito' : 'PIX') + '). Estou enviando o comprovante! 🥂' + ($('gm').value.trim() ? '\n\nMensagem: ' + $('gm').value.trim() : '')); };
 </script>
 </body>
 </html>
